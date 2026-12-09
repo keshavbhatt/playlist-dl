@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://snapcraft.io/playlist-dl"><img src="https://snapcraft.io/static/images/badges/en/snap-store-black.svg" alt="Get it from the Snap Store" height="56"></a>
+  <a href="https://snapcraft.io/playlist-dl"><img src="screenshots/badges/snap-store.png" alt="Get it from the Snap Store" height="56"></a>
 </p>
 
 <p align="center">
