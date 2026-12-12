@@ -90,6 +90,7 @@ protected:
 private:
     void handleRenderProcessTerminated(QWebEnginePage::RenderProcessTerminationStatus status, int exitCode);
     void showLoadError(const QString& title, const QString& detail);
+    void recoverFromSignInRefusal(const QUrl& url);
 
     WebProfile& m_profile;
     core::ThemeService& m_theme;
@@ -100,6 +101,7 @@ private:
     QUrl m_lastRequested;
     QJsonObject m_pageMedia;
     ErrorPageStyle m_errorStyle;
+    bool m_signInRecoveryTried = false;
 };
 
 } // namespace pldl::web

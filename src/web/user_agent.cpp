@@ -55,6 +55,11 @@ bool isGoogleSignInHost(const QString& host)
     return false;
 }
 
+bool isSignInRefusal(const QUrl& url)
+{
+    return isGoogleSignInHost(url.host()) && url.path().endsWith(u"/signin/rejected"_s);
+}
+
 QString signInUserAgent(core::SignInUserAgent choice, const QString& userOverride)
 {
     if (choice != core::SignInUserAgent::Firefox) {

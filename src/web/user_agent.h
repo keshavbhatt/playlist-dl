@@ -5,6 +5,7 @@
 #include <QDate>
 #include <QList>
 #include <QString>
+#include <QUrl>
 
 namespace pldl::web {
 
@@ -40,6 +41,8 @@ inline constexpr QLatin1StringView kUserAgentPresetCustom{"custom"};
 
 /// accounts.google.com, accounts.youtube.com and their subdomains.
 [[nodiscard]] bool isGoogleSignInHost(const QString& host);
+/// The page Google shows in place of its form once it has turned a browser away.
+[[nodiscard]] bool isSignInRefusal(const QUrl& url);
 /// The User-Agent header for Google's sign-in hosts, empty for "no change".
 /// With a user override that is still Chrome-like (contains "Chrome/") the
 /// Firefox identity stays: Google turns embedded Chrome away whatever the

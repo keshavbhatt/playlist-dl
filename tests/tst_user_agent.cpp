@@ -87,6 +87,14 @@ private Q_SLOTS:
         QCOMPARE(pldl::web::chosenUserAgent(u"no-such-preset"_s, u"Mine/1.0"_s, engine), u"Mine/1.0"_s);
     }
 
+    void theSignInRefusalIsRecognised()
+    {
+        using pldl::web::isSignInRefusal;
+        QVERIFY(isSignInRefusal(QUrl(u"https://accounts.google.com/v3/signin/rejected?continue=x"_s)));
+        QVERIFY(!isSignInRefusal(QUrl(u"https://accounts.google.com/v3/signin/identifier"_s)));
+        QVERIFY(!isSignInRefusal(QUrl(u"https://example.com/v3/signin/rejected"_s)));
+    }
+
     void emptyOverrideFallsBackToSanitizedDefault()
     {
         QCOMPARE(effectiveUserAgent(u"engine QtWebEngine/6.11.1"_s, u"   "_s, pldl::core::AppMode::Desktop,

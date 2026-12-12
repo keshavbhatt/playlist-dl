@@ -4,9 +4,11 @@
 
 #include "core/theme/theme_service.h"
 #include "web/bridge.h"
+#include "web/cookie_exporter.h"
 #include "web/error_page.h"
 #include "web/logging.h"
 #include "web/permission_controller.h"
+#include "web/user_agent.h"
 #include "web/web_page.h"
 #include "web/web_profile.h"
 
@@ -60,6 +62,7 @@ WebView::WebView(WebProfile& profile, core::ThemeService& theme, QWidget* parent
     });
 
     connect(m_page, &QWebEnginePage::renderProcessTerminated, this, &WebView::handleRenderProcessTerminated);
+    connect(m_page, &QWebEnginePage::urlChanged, this, &WebView::recoverFromSignInRefusal);
     connect(m_page, &QWebEnginePage::loadingChanged, this, [this](const QWebEngineLoadingInfo& info) {
         if (info.status() == QWebEngineLoadingInfo::LoadStartedStatus) {
             setPageMedia({}); // a new document: what the old one played is gone
@@ -226,6 +229,26 @@ void WebView::handleRenderProcessTerminated(QWebEnginePage::RenderProcessTermina
         if (m_lastRequested.isValid()) {
             load(m_lastRequested);
         }
+    });
+}
+
+/// Google remembers a refusal in its cookies and repeats it before the form
+/// shows, so clear them and open the form again, once.
+void WebView::recoverFromSignInRefusal(const QUrl& url)
+{
+    if (!isSignInRefusal(url)) {
+        return;
+    }
+    if (m_signInRecoveryTried) {
+        qCWarning(lcWeb) << "Google refused the sign-in again after a clean retry";
+        return;
+    }
+    m_signInRecoveryTried = true;
+    const int removed = m_profile.cookies().deleteCookies(u"google.com"_s);
+    qCInfo(lcWeb) << "sign-in refused by Google; cleared" << removed << "google.com cookies, retrying";
+    QTimer::singleShot(300, this, [this] {
+        loadUrl(QUrl(
+            u"https://accounts.google.com/ServiceLogin?service=youtube&continue=https://www.youtube.com/signin"_s));
     });
 }
 
