@@ -146,7 +146,16 @@
   <content_rating type="oars-1.1" />
 
   <releases>
-    <release version="3.0.0" date="2026-09-24" type="development">
+    <release version="3.0.1" date="2026-12-13" type="stable">
+      <description>
+        <p>Signing in with Google works again, and a start-up fix.</p>
+        <ul>
+          <li>Google no longer turns the built-in browser away with "This browser or app may not be secure" when you sign in</li>
+          <li>The app no longer stays without a window when the graphics driver reports many errors at start; it falls back to software rendering</li>
+        </ul>
+      </description>
+    </release>
+    <release version="3.0.0" date="2026-09-27" type="stable">
       <description>
         <p>A new app, rebuilt from the ground up.</p>
       </description>
