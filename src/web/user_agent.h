@@ -2,6 +2,7 @@
 
 #include "core/settings/settings.h"
 
+#include <QDate>
 #include <QList>
 #include <QString>
 
@@ -15,7 +16,7 @@ namespace pldl::web {
 /// A current Firefox UA, sent on Google's sign-in hosts only: Google rejects
 /// embedded Chrome ("This browser or app may not be secure") but accepts
 /// Firefox (SignInUserAgent::Firefox, the default).
-[[nodiscard]] QString firefoxUserAgent();
+[[nodiscard]] QString firefoxUserAgent(const QDate& today = QDate::currentDate());
 
 /// One "browser identity" the user can pick (FEATURES B3, Settings, Browser).
 struct UserAgentPreset
