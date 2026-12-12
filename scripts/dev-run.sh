@@ -18,14 +18,40 @@ source "$DIR/scripts/snap-runtime-env.sh"
     echo "kf6-core24 runtime snap missing: sudo snap install kf6-core24" >&2; exit 1; }
 
 if [ "${1:-}" = "--ctest" ]; then
-    # ctest is a host binary: keep the host environment. The tests themselves
-    # get the runtime env through their CTest ENVIRONMENT property
-    # (tests/CMakeLists.txt, from PLDL_SNAP_RUNTIME*).
+    # ctest from the cmake snap (libc only), the cmake that configured the
+    # build. The tests get the runtime env through their CTest ENVIRONMENT
+    # property (tests/CMakeLists.txt, from PLDL_SNAP_RUNTIME*).
     cd "$BUILD"
-    exec ctest --output-on-failure "${@:2}"
+    exec /snap/cmake/current/bin/ctest --output-on-failure "${@:2}"
 fi
 
 pldl_prepare_runtime_farm "$BUILD"
+
+# The app starts host programs (downloads, conversion, the preview player, the
+# engine's JavaScript runtime and python). They would inherit the
+# runtime snap's libraries and Qt plugins set below and fail, so they run
+# through small wrappers, first on PATH, that drop the runtime environment.
+# env (libc only) clears LD_LIBRARY_PATH before the shell starts: the host
+# /bin/sh itself breaks on the core24 libraries. The shipped snap and Flatpak
+# bring their own programs.
+shims="$BUILD/dev-run-bin"
+mkdir -p "$shims"
+rm -f "$shims"/*
+for tool in aria2c ffmpeg ffprobe deno qjs node mpv python3; do
+    host="$(command -v "$tool" || true)"
+    [ -n "$host" ] || continue
+    {
+        echo '#!/usr/bin/env -S -u LD_LIBRARY_PATH /bin/sh'
+        echo 'unset QT_PLUGIN_PATH QTWEBENGINEPROCESS_PATH QTWEBENGINE_RESOURCES_PATH'
+        echo 'unset LIBGL_DRIVERS_PATH GBM_BACKENDS_PATH LIBVA_DRIVERS_PATH DRIRC_CONFIGDIR'
+        echo 'unset __EGL_VENDOR_LIBRARY_DIRS SPA_PLUGIN_DIR PIPEWIRE_MODULE_DIR'
+        echo 'unset QT_FORCE_STDERR_LOGGING QT_QPA_PLATFORMTHEME QT_LOGGING_RULES'
+        echo "exec '$host' \"\$@\""
+    } > "$shims/$tool"
+    chmod +x "$shims/$tool"
+done
+export PATH="$shims:$PATH"
+
 pldl_export_runtime_env "$BUILD"
 # Route file dialogs and file opening through xdg-desktop-portal so they use
 # the system dialogs (the KDE platform-theme plugin is not in the runtime snap;

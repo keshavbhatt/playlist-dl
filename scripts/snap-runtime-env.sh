@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sourced by dev-build.sh / dev-run.sh. Provides:
 #   PLDL_RT              runtime content snap root (kf6-core24)
-#   PLDL_RT_LIB_PATH     LD_LIBRARY_PATH value for running dev binaries
+#   pldl_runtime_lib_path <build-dir>  LD_LIBRARY_PATH value for dev binaries
 #   pldl_prepare_runtime_farm <build-dir>
 #   pldl_export_runtime_env  <build-dir>
 #
@@ -14,11 +14,15 @@ PLDL_CORE24_BASE=/snap/core24/current/usr/lib/x86_64-linux-gnu
 
 # Some runtime-snap libs depend on Ubuntu base libraries the host may not
 # have (libselinux, liblerc, ...). Farm them from the core24 base snap,
-# EXCLUDING the glibc family, the host's newer glibc must stay
-# authoritative or the loader chokes on GLIBC_PRIVATE symbols.
+# EXCLUDING the glibc family and the C++ runtime: the host compiler built
+# this code, so its newer glibc and libstdc++ must stay authoritative (the
+# loader chokes on GLIBC_PRIVATE symbols, and code from a newer GCC needs a
+# newer libstdc++). The shipped snap is compiled on core24 and has neither
+# problem.
 pldl_prepare_runtime_farm() {
     local build="$1"
     local farm="$build/core24-libs"
+    rm -rf "$farm"
     mkdir -p "$farm"
     local f b
     for f in "$PLDL_CORE24_BASE"/*.so*; do
@@ -26,7 +30,7 @@ pldl_prepare_runtime_farm() {
         case "$b" in
             libc.so*|libm.so*|libmvec.so*|libpthread.so*|libdl.so*|librt.so*|\
             ld-linux*|libresolv.so*|libnsl.so*|libnss_*|libanl.so*|libutil.so*|\
-            libBrokenLocale.so*|libthread_db.so*) continue ;;
+            libBrokenLocale.so*|libthread_db.so*|libstdc++.so*|libgcc_s.so*) continue ;;
         esac
         ln -sf "$f" "$farm/$b"
     done
@@ -36,8 +40,7 @@ pldl_runtime_lib_path() {
     local build="$1"
     # The pulseaudio subdir carries libpulsecommon, which the runtime's
     # libpulse.so.0 needs but reaches only through a RUNPATH that does not exist
-    # off-snap; without it Chromium's audio falls back to ALSA and mic capture
-    # fails, so WhatsApp reports a call as unsupported.
+    # off-snap; without it the built-in browser's audio falls back to ALSA.
     local rt="$PLDL_RT/usr/lib/x86_64-linux-gnu"
     echo "$rt:$rt/libproxy:$rt/pulseaudio:$build/core24-libs"
 }
