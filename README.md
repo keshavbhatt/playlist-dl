@@ -18,7 +18,7 @@
 
 ## Install
 
-**Snap** (amd64 and arm64):
+**Snap** (amd64):
 
 ```sh
 sudo snap install playlist-dl

@@ -1,6 +1,8 @@
-# Builds the snap on GitHub's CI for both architectures. Publishing to the
-# store is opt-in: set the repo variable PUBLISH_TO_STORE=true and the
-# SNAPCRAFT_STORE_CREDENTIALS secret to release pushes on main to edge.
+# Builds the snap on GitHub's CI for amd64. arm64 is off until the KDE Qt 6 SDK
+# snap is published for it; to bring it back, add it to the matrix here and to
+# platforms in snap/snapcraft.yaml. Publishing to the store is opt-in: set the
+# repo variable PUBLISH_TO_STORE=true and the SNAPCRAFT_STORE_CREDENTIALS secret
+# to release pushes on main to edge.
 name: snap
 
 on:
@@ -23,8 +25,6 @@ jobs:
         include:
           - arch: amd64
             runner: ubuntu-24.04
-          - arch: arm64
-            runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v5
