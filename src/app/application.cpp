@@ -201,6 +201,7 @@ void Application::relaunch()
     const QStringList args = QCoreApplication::arguments().mid(1);
     m_settings->sync();
     m_instance->release();
+    Q_EMIT aboutToRelaunch();
     if (QProcess::startDetached(QCoreApplication::applicationFilePath(), args)) {
         QCoreApplication::quit();
     } else {

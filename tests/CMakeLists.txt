@@ -69,6 +69,7 @@ pldl_add_test(tst_playlist_search     tst_playlist_search.cpp     pldl_services)
 # platform
 if(LINUX)
     pldl_add_test(tst_freedesktop_notifier tst_freedesktop_notifier.cpp pldl_platform GUI)
+    pldl_add_test(tst_gpu_stderr_watch    tst_gpu_stderr_watch.cpp    pldl_platform)
 endif()
 # web
 pldl_add_test(tst_user_agent          tst_user_agent.cpp          pldl_web)

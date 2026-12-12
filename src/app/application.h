@@ -50,6 +50,8 @@ public:
     void clearSessionAndRelaunch();
 
 Q_SIGNALS:
+    /// Just before a new copy of the app is started in place of this one.
+    void aboutToRelaunch();
     void raiseRequested();
     void openRequested(const QString& url);
     void downloadRequested(const QString& url);

@@ -122,6 +122,8 @@ int main(int argc, char* argv[])
     g_previousHandler = qInstallMessageHandler(graphicsWatchHandler);
 
     auto* gpuWatch = new pldl::platform::GpuStderrWatch(&app);
+    QObject::connect(&app, &pldl::app::Application::aboutToRelaunch, gpuWatch,
+                     &pldl::platform::GpuStderrWatch::restoreStderr);
     if (gpuWatch->install()) {
         QObject::connect(gpuWatch, &pldl::platform::GpuStderrWatch::gpuContextLostStorm, &app, [&app] {
             // The experimental GPU video decoder is the usual culprit (no
